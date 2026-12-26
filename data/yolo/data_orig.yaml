@@ -1,0 +1,6 @@
+# 烟头检测（cig_butt）数据集配置 —— 由 scripts/convert_coco_to_yolo.py 生成
+path: E:/JetBrains/yolo/cigarette_alarm/data/yolo
+train: images/train_orig
+val: images/val_orig
+names:
+  0: cig_butt

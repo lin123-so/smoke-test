@@ -1,0 +1,46 @@
+﻿# 烟头实时检测报警 —— 默认配置
+# 命令行参数（--source / --weights / --show 等）会覆盖这里的值
+
+camera:
+  source: "0"            # 0 = 本机摄像头；rtsp://user:pass@192.168.1.64:554/Streaming/Channels/101；或本地视频文件
+  reconnect_sec: 3.0     # 断流后重连间隔
+
+model:
+  weights: weights/best.pt
+  imgsz: 640
+  conf: 0.55            # 全局阈值：cig_butt 用这个（之前为压误报调的 0.55）
+  conf_by_class: {1: 0.35}   # 按类别覆盖：smoking 的置信度整体偏低（测试集 P50≈0.71，尾部到 0.3x），单独放宽到 0.35；删掉这行就都用 conf
+  iou: 0.5
+  device: "0"
+  classes: [0, 1]        # 0 = cig_butt（地上烟头）  1 = smoking（手里/嘴里的香烟）—— 两个都报警；只要烟头改回 [0]
+
+# 禁烟区 / 危险区 ROI：多边形顶点归一化到 0~1（相对画面宽高），可以配多个
+roi:
+  enabled: false
+  polygons: []
+  # 示例（画面中间一块矩形禁区）：
+  # polygons:
+  #   - [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]
+
+tracker:
+  iou_thr: 0.3           # 连续两帧 IoU 大于该值才算同一个目标
+  max_age: 15            # 丢失多少帧后丢弃该轨迹
+
+gate:
+  hit_frames: 3          # 最近 window 帧里命中至少 hit_frames 次才确认报警
+  window: 5
+  cooldown_sec: 120      # 同一轨迹报警后的冷却时间
+
+alarm:
+  popup: true            # 报警形式：弹窗提醒（置顶窗口，当前唯一启用的报警方式）
+  popup_auto_close_sec: 15   # 弹窗多少秒后自动关闭
+  console: true          # 控制台打印（日志）
+  webhook_url: ""        # 预留：企业微信/钉钉机器人 webhook 地址，留空不发
+  command: ""            # 预留：报警时执行的命令（声光报警器/继电器脚本等），留空不执行
+
+output:
+  dir: E:/JetBrains/yolo/cigarette_alarm/outputs
+  save_snapshot: true    # 报警时保存标注截图
+
+preview:
+  show: true             # 弹出实时窗口；无桌面/服务器环境请设 false

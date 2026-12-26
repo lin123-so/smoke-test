@@ -1,0 +1,9 @@
+# 烟头检测数据集（0 = cig_butt 地上烟头；1 = smoking 手里/嘴里的香烟）
+# 由 scripts/convert_coco_to_yolo.py + scripts/add_smoking_dataset.py 生成
+path: E:/JetBrains/yolo/cigarette_alarm/data/yolo
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: cig_butt
+  1: smoking

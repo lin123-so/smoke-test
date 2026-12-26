@@ -1,0 +1,37 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 数据集（体积大/含非商用素材）—— 只保留 yaml 和说明
+data/yolo/images/
+data/yolo/labels/
+data/yolo/*.cache
+data/external/*
+!data/external/README.md
+*.zip
+
+# 训练 / 推理产物
+runs/
+outputs/
+*.pt
+*.onnx
+*.engine
+*.openvino
+*.cache
+
+# 前端
+web/node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# 预训练权重随仓库提交（约 5.4 MB）
+!weights/
+!weights/best.pt
