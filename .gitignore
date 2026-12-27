@@ -35,3 +35,12 @@ Thumbs.db
 # 预训练权重随仓库提交（约 5.4 MB）
 !weights/
 !weights/best.pt
+
+# 自签名证书（用 scripts/gen_certs.ps1 重新生成）
+certs/
+
+# 对比实验用的预训练权重（仓库根目录，约 36 MB）
+!yolo26n.pt
+!yolo11n.pt
+!yolov8n.pt
+!yolo26s.pt

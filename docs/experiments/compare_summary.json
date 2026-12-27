@@ -1,0 +1,42 @@
+[
+  {
+    "model": "YOLO26n",
+    "name": "cmp_yolo26n_512",
+    "params_M": 2.57,
+    "P": 0.9553,
+    "R": 0.9323,
+    "mAP50": 0.9611,
+    "mAP50-95": 0.7831,
+    "train_seconds": 2627.4
+  },
+  {
+    "model": "YOLO11n",
+    "name": "cmp_yolo11n_512",
+    "params_M": 2.62,
+    "P": 0.9325,
+    "R": 0.9146,
+    "mAP50": 0.9473,
+    "mAP50-95": 0.7596,
+    "train_seconds": 2237.4
+  },
+  {
+    "model": "YOLOv8n",
+    "name": "cmp_yolov8n_512",
+    "params_M": 3.16,
+    "P": 0.9377,
+    "R": 0.9214,
+    "mAP50": 0.9548,
+    "mAP50-95": 0.7732,
+    "train_seconds": 2059.2
+  },
+  {
+    "model": "YOLO26s",
+    "name": "cmp_yolo26s_512",
+    "params_M": 10.01,
+    "P": 0.9546,
+    "R": 0.9493,
+    "mAP50": 0.9713,
+    "mAP50-95": 0.8117,
+    "train_seconds": 3866.9
+  }
+]

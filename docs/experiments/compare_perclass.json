@@ -1,0 +1,98 @@
+[
+  {
+    "model": "YOLO26n",
+    "mAP50": 0.9611,
+    "mAP50-95": 0.7831,
+    "P": 0.9553,
+    "R": 0.9323,
+    "per_class": {
+      "cig_butt": {
+        "mAP50": 1.0,
+        "mAP50-95": 0.9173
+      },
+      "smoking": {
+        "mAP50": 0.9222,
+        "mAP50-95": 0.649
+      }
+    },
+    "speed_ms": {
+      "preprocess": 0.24,
+      "inference": 3.31,
+      "loss": 0.0,
+      "postprocess": 0.52
+    },
+    "params": 2534372
+  },
+  {
+    "model": "YOLO11n",
+    "mAP50": 0.9473,
+    "mAP50-95": 0.7596,
+    "P": 0.9325,
+    "R": 0.9146,
+    "per_class": {
+      "cig_butt": {
+        "mAP50": 0.997,
+        "mAP50-95": 0.9013
+      },
+      "smoking": {
+        "mAP50": 0.8975,
+        "mAP50-95": 0.618
+      }
+    },
+    "speed_ms": {
+      "preprocess": 0.24,
+      "inference": 3.18,
+      "loss": 0.0,
+      "postprocess": 0.46
+    },
+    "params": 2605126
+  },
+  {
+    "model": "YOLOv8n",
+    "mAP50": 0.9548,
+    "mAP50-95": 0.7732,
+    "P": 0.9377,
+    "R": 0.9214,
+    "per_class": {
+      "cig_butt": {
+        "mAP50": 0.9987,
+        "mAP50-95": 0.9095
+      },
+      "smoking": {
+        "mAP50": 0.9109,
+        "mAP50-95": 0.6369
+      }
+    },
+    "speed_ms": {
+      "preprocess": 0.24,
+      "inference": 3.26,
+      "loss": 0.0,
+      "postprocess": 0.46
+    },
+    "params": 3138246
+  },
+  {
+    "model": "YOLO26s",
+    "mAP50": 0.9713,
+    "mAP50-95": 0.8117,
+    "P": 0.9546,
+    "R": 0.9493,
+    "per_class": {
+      "cig_butt": {
+        "mAP50": 0.9998,
+        "mAP50-95": 0.932
+      },
+      "smoking": {
+        "mAP50": 0.9429,
+        "mAP50-95": 0.6913
+      }
+    },
+    "speed_ms": {
+      "preprocess": 0.25,
+      "inference": 6.77,
+      "loss": 0.0,
+      "postprocess": 0.45
+    },
+    "params": 9949412
+  }
+]

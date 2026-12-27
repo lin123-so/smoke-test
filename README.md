@@ -11,6 +11,7 @@
 | 运行环境 | Python 3.10 + PyTorch 2.7 (CUDA) + Node 18+ |
 | 权重 | `weights/best.pt`（5.4 MB，已随仓库提供） |
 | 数据集 | ModelScope：[dslikFG/smoke-detection-dataset](https://www.modelscope.cn/datasets/dslikFG/smoke-detection-dataset) |
+| 代码 | GitHub：[lin123-so/smoke-test](https://github.com/lin123-so/smoke-test) · Gitee：[serfhjk/smokeing](https://gitee.com/serfhjk/smokeing) |
 
 ---
 
@@ -54,19 +55,22 @@
 .
 ├── run_camera.py              # 桌面端：OpenCV 摄像头 + 弹窗报警
 ├── train_baseline.py          # 训练入口（顶部配置区）
+├── compare_models.py          # 四模型对比实验（PyCharm 右键 Run）
 ├── predict_real_test.py       # real_test（无标注）批量预测
 ├── predict_smoking_test.py    # smoking test 分片批量预测
 ├── collect_negatives.py       # 用摄像头采负样本（空标签）
-├── web_server.py              # FastAPI 后端 + 静态托管
+├── web_server.py              # FastAPI 后端 + 静态托管（HTTP 8000 + HTTPS 8443）
 ├── start_web.bat / stop_web.bat
 ├── requirements.txt
 ├── configs/default.yaml       # 阈值 / 去抖 / 弹窗 / 摄像头源等配置
 ├── weights/best.pt            # 训练好的 YOLO26n 权重（2 类）
+├── yolo26n.pt / yolo11n.pt / yolov8n.pt / yolo26s.pt   # 对比实验用预训练权重
 ├── src/smoke_alarm/           # capture / detector / tracker / gate / roi / alarm / pipeline
-├── scripts/                   # 数据转换、评估、批量预测、web_control.ps1 …
+├── scripts/                   # 数据转换、评估、批量预测、web_control.ps1、gen_certs.ps1 …
 ├── web/                       # React 前端（src/ 源码，dist/ 已构建）
 ├── data/                      # 只带 data.yaml / data_orig.yaml（图片标签见 ModelScope）
-└── docs/screenshots/          # 界面截图
+├── docs/screenshots/          # 界面截图
+└── docs/experiments/          # 对比实验结果 compare_summary.json / compare_perclass.json
 ```
 
 ---
@@ -129,15 +133,59 @@ python web_server.py        # → http://127.0.0.1:8000
 
 ---
 
-## 模型指标（参考：30 epoch，val 1929 张）
+## 局域网 / 其他机器访问
 
-| Class | Images | Instances | P | R | mAP50 | mAP50-95 |
-|---|---|---|---|---|---|---|
-| all | 1929 | 4538 | 0.959 | 0.940 | 0.964 | 0.790 |
-| cig_butt | 200 | 200 | 0.984 | 1.000 | 1.000 | 0.924 |
-| smoking | 1728 | 4338 | 0.933 | 0.879 | 0.929 | 0.656 |
+| 访问方式 | 地址 | 摄像头检测 |
+|---|---|---|
+| 本机 | `http://127.0.0.1:8000` | ✅ 可用 |
+| 同一局域网的其他机器 | `http://<本机IP>:8000` | ❌ 浏览器禁用（非安全上下文） |
+| 同一局域网的其他机器 | **`https://<本机IP>:8443`** | ✅ 可用（自签名证书，首次点“高级 → 继续前往”） |
 
-> val 与训练集同分布（近景 / 网图），分数偏高；真实摄像头场景需以现场效果为准。
+- 服务启动时同时监听 `0.0.0.0:8000`（HTTP）和 `0.0.0.0:8443`（HTTPS，使用 `certs/server.crt` + `certs/server.key`）。
+- 证书用 `scripts/gen_certs.ps1` 生成（SAN 含本机 IP + 127.0.0.1 + localhost）；**换了局域网 IP 后**重新运行
+  `powershell -ExecutionPolicy Bypass -File scripts\gen_certs.ps1` 再重启服务即可。
+- 其他机器第一次访问打不开：Windows 防火墙放行 TCP 8000 / 8443（专用网络）。
+- 原因：浏览器规定 `getUserMedia` 只能在 `localhost` 或 `https://` 页面调用。
+
+## 模型对比实验
+
+同一份数据（train 8210 / val 1929）、同一组超参：**30 epoch，imgsz 512，batch 8，seed 0**，RTX 3050 Laptop 4 GB 训练。
+（`runs/compare_summary.json`、`runs/compare_perclass.json`）
+
+| 模型 | 参数量 (M) | GFLOPs | P | R | mAP50 | mAP50-95 | 训练耗时 | 推理 (ms/图) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **YOLO26n（采用）** | 2.39 | 5.4 | 0.955 | 0.932 | 0.961 | **0.783** | 43.8 min | 3.3 |
+| YOLO11n | 2.60 | 6.4 | 0.933 | 0.915 | 0.947 | 0.760 | 37.3 min | 3.2 |
+| YOLOv8n | 3.13 | 8.6 | 0.938 | 0.921 | 0.955 | 0.773 | 34.3 min | 3.3 |
+| YOLO26s | 9.47 | 20.8 | 0.955 | 0.949 | 0.971 | 0.812 | 64.4 min | 6.8 |
+
+分类型（mAP50 / mAP50-95）：
+
+| 模型 | cig_butt | smoking |
+|---|---|---|
+| YOLO26n | 1.000 / 0.917 | 0.922 / 0.649 |
+| YOLO11n | 0.997 / 0.901 | 0.898 / 0.618 |
+| YOLOv8n | 0.999 / 0.910 | 0.911 / 0.637 |
+| YOLO26s | 1.000 / 0.932 | 0.943 / 0.691 |
+
+- **nano 档里 YOLO26n 最好**：比 YOLO11n 高 1.4 mAP50 / 2.4 mAP50-95，比 YOLOv8n 高 0.6 / 1.0；参数量还比 v8n 少约 24%。
+- **YOLO26s 精度最高**（mAP50-95 0.812，+2.9），但参数量是 26n 的 3.9 倍、推理慢约 2 倍、训练长 47% → 实时场景性价比不如 26n。
+- 差距主要在 **smoking** 类：26n 的 smoking mAP50-95 0.649 比 11n 高 3.1 点、比 v8n 高 1.2 点；cig_butt 类大家几乎都满分。
+- 每个模型只训练 1 次（seed 0）；1 个百分点以内的差异存在随机波动。
+- 仓库自带权重 `weights/best.pt` 是 60 epoch 的基线版本；上表是 30 epoch 同条件对比实验。此前 30 epoch / batch 16 的单次结果（mAP50 0.964 / mAP50-95 0.790）仅作参考。
+- val 与训练集同分布（近景 / 网图），分数偏高；真实摄像头场景需以现场效果为准。
+
+### 复现对比实验
+
+```bash
+python compare_models.py        # 或在 PyCharm 里右键 Run
+```
+
+脚本依次训练 YOLO26n → YOLO11n → YOLOv8n → YOLO26s（30 epoch / imgsz 512 / batch 8 / seed 0，RTX 3050 Laptop 4 GB 约 3 小时），
+每个模型跑完写 `runs\<name>\train_summary.json`，全部跑完汇总到 `runs\compare_summary.json`。
+结果已整理在 [`docs/experiments/compare_summary.json`](docs/experiments/compare_summary.json) 与
+[`docs/experiments/compare_perclass.json`](docs/experiments/compare_perclass.json)。
+四个预训练权重（`yolo26n.pt` / `yolo11n.pt` / `yolov8n.pt` / `yolo26s.pt`）已随仓库放在根目录。
 
 ---
 

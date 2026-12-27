@@ -369,7 +369,33 @@ else:
         return JSONResponse({"ok": True, "msg": "前端还没构建：在 web 目录执行 npm install && npm run build"})
 
 
+def _start_https_thread(port: int = 8443) -> bool:
+    """如有 certs/server.crt + server.key，就在 8443 起 HTTPS 监听（第二个端口）。
+
+    浏览器只在 https:// 或 localhost 下开放 getUserMedia（摄像头）；
+    别的机器用 http://<IP>:8000 打开时摄像头会被浏览器禁用，改用 https://<IP>:8443 即可。
+    """
+    cert = ROOT / "certs" / "server.crt"
+    key = ROOT / "certs" / "server.key"
+    if not (cert.exists() and key.exists()):
+        return False
+    try:
+        import uvicorn
+
+        cfg = uvicorn.Config(app, host="0.0.0.0", port=port, ssl_certfile=str(cert),
+                             ssl_keyfile=str(key), log_level="warning", lifespan="off")
+        srv = uvicorn.Server(cfg)
+        threading.Thread(target=srv.run, daemon=True, name="https-8443").start()
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"[web] HTTPS 监听启动失败: {e}", flush=True)
+        return False
+
+
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
+    if _start_https_thread(8443):
+        print("[web] HTTP  : http://127.0.0.1:8000  /  http://<本机IP>:8000", flush=True)
+        print("[web] HTTPS : https://<本机IP>:8443  (其他机器要用摄像头请用这个；自签名证书，首次访问点“高级→继续前往”)", flush=True)
+    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
